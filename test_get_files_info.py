@@ -2,16 +2,16 @@ from functions.get_files_info import get_files_info
 
 
 def main():
-    test_cases = [
+    test_cases_info = [
         ("calculator", "."),
         ("calculator", "pkg"),
         ("calculator", "/bin"),
         ("calculator", "../"),
     ]
-    # list comprehension and unpacking to get the arguments right.
-    test_res = [get_files_info(*test) for test in test_cases]
 
-    for res in test_res:
+    test_res_info = [get_files_info(*test) for test in test_cases_info]
+
+    for res in test_res_info:
         print(res)
 
 

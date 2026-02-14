@@ -1,9 +1,12 @@
+import argparse
 import os
-from re import VERBOSE
+
 from dotenv import load_dotenv
 from google import genai
-import argparse
 from google.genai import types
+
+from call_function import available_functions
+from prompts import system_prompt
 
 load_dotenv()
 api_key = os.environ.get("GEMENI_API_KEY")
@@ -23,10 +26,16 @@ def main():
     prompt = client.models.generate_content(
         model="gemini-2.5-flash",
         contents=message,
+        config=types.GenerateContentConfig(
+            tools=[available_functions], system_instruction=system_prompt
+        ),
     )
 
     if prompt.usage_metadata is None:
         raise RuntimeError("usage metadata is None")
+
+    #    if prompt.function_calls:
+    #       functions = zip(prompt.function_calls.name, prompt.function_calls.args)
 
     if input.verbose:
         print(
@@ -35,17 +44,13 @@ def main():
             f"Response tokens: {prompt.usage_metadata.candidates_token_count}\n",
             f"Response:\n{prompt.text}",
         )
+        for f in prompt.function_calls:
+            print(f"Calling function: {f.name}({f.args})")
     else:
         print(prompt.text)
+        for f in prompt.function_calls:
+            print(f"Calling function: {f.name}({f.args})")
 
-
-"""
-User prompt: Why is Boot.dev such a great place to learn backend development? Use one paragraph maximum.
-Prompt tokens: 20
-Response tokens: 101
-Response:
-Boot.dev excels by offering a highly interactive and gamified learning experience that goes beyond passive video tutorials. It provides hands-on coding challenges directly in your browser with immediate feedback and a structured curriculum, ensuring learners build foundational skills in key backend languages like Go and Python, alongside crucial concepts such as databases, APIs, system design, and testing. This practical, project-based approach, coupled with clear progression paths, makes it exceptionally effective for mastering the real-world skills required for a backend development career.
-"""
 
 if __name__ == "__main__":
     main()
